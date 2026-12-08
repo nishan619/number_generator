@@ -19,7 +19,7 @@ class _NumberGeneratorPageState
   int incorrect = 0;
   int attempts = 0;
 
-  String message = '';
+  String message = "";
 
   Random random = Random();
 
@@ -29,7 +29,6 @@ class _NumberGeneratorPageState
     generateNumbers();
   }
 
-  // Generate random numbers
   void generateNumbers() {
     number1 = random.nextInt(100) + 1;
     number2 = random.nextInt(100) + 1;
@@ -39,28 +38,27 @@ class _NumberGeneratorPageState
     }
   }
 
-  // Check the selected number
-  void checkAnswer(int selectedNumber) {
-    if (attempts >= 10) {
+  void checkAnswer(int selectedNumber, int otherNumber) {
+    if (attempts == 10) {
       return;
     }
 
     setState(() {
-      if (selectedNumber == max(number1, number2)) {
+      if (selectedNumber > otherNumber) {
         correct++;
-        message = 'Correct!';
+        message = "Correct!";
       } else {
         incorrect++;
-        message = 'Incorrect!';
+        message = "Incorrect!";
       }
 
       attempts++;
 
       if (attempts == 10) {
         if (correct >= 5) {
-          message = 'You Win!';
+          message = "You Win!";
         } else {
-          message = 'You Lose!';
+          message = "You Lose!";
         }
       } else {
         generateNumbers();
@@ -68,35 +66,32 @@ class _NumberGeneratorPageState
     });
   }
 
-  // Restart the game
   void restartGame() {
     setState(() {
       correct = 0;
       incorrect = 0;
       attempts = 0;
-      message = '';
+      message = "";
       generateNumbers();
     });
   }
 
-  // User interface
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Number Generator'),
-        centerTitle: false,
+        title: const Text("Number Generator"),
       ),
-
-      body: Center(
+      body: Container(
+        width: double.infinity,
         child: Column(
           children: [
             const SizedBox(height: 40),
 
             const Text(
-              'Choose the Bigger Number',
+              "Choose the Bigger Number",
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -107,14 +102,14 @@ class _NumberGeneratorPageState
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ElevatedButton(
-                  onPressed: attempts < 10
-                      ? () => checkAnswer(number1)
-                      : null,
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(110, 80),
                   ),
+                  onPressed: () {
+                    checkAnswer(number1, number2);
+                  },
                   child: Text(
-                    '$number1',
+                    "$number1",
                     style: const TextStyle(fontSize: 24),
                   ),
                 ),
@@ -122,14 +117,14 @@ class _NumberGeneratorPageState
                 const SizedBox(width: 40),
 
                 ElevatedButton(
-                  onPressed: attempts < 10
-                      ? () => checkAnswer(number2)
-                      : null,
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(110, 80),
                   ),
+                  onPressed: () {
+                    checkAnswer(number2, number1);
+                  },
                   child: Text(
-                    '$number2',
+                    "$number2",
                     style: const TextStyle(fontSize: 24),
                   ),
                 ),
@@ -149,28 +144,25 @@ class _NumberGeneratorPageState
             const SizedBox(height: 20),
 
             Text(
-              'Correct: $correct',
+              "Correct: $correct",
               style: const TextStyle(fontSize: 18),
             ),
 
             Text(
-              'Incorrect: $incorrect',
+              "Incorrect: $incorrect",
               style: const TextStyle(fontSize: 18),
             ),
 
             Text(
-              'Attempts: $attempts / 10',
+              "Attempts: $attempts / 10",
               style: const TextStyle(fontSize: 18),
             ),
 
-            if (attempts == 10) ...[
-              const SizedBox(height: 25),
-
+            if (attempts == 10)
               ElevatedButton(
                 onPressed: restartGame,
-                child: const Text('Reset'),
+                child: const Text("Play Again"),
               ),
-            ],
           ],
         ),
       ),
